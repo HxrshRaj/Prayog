@@ -1,0 +1,84 @@
+{
+ "model": "prajjwal1/bert-tiny + LoRA r=4 (merged), models/lora_sst2",
+ "env": {
+  "git_commit": "4bc2ebe",
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "libraries": {
+   "torch": "2.16.0+cpu",
+   "transformers": "5.23.0",
+   "peft": "0.22.0",
+   "datasets": "5.2.0",
+   "numpy": "2.4.6",
+   "scikit-learn": "1.9.1"
+  },
+  "device": "cpu",
+  "timestamp": "2026-12-18T19:42:48"
+ },
+ "n_val": 872,
+ "torch": "2.16.0+cpu",
+ "variants": {
+  "fp32": {
+   "accuracy": 0.7557339668273926,
+   "size_mb": 16.746986389160156,
+   "latency": {
+    "threads1_bs1": {
+     "median_ms_mean": 12.536089897155762,
+     "median_ms_std": 1.6147725582122803,
+     "repeats": 5,
+     "iters_per_repeat": 100
+    },
+    "threads1_bs32": {
+     "median_ms_mean": 195.2279510498047,
+     "median_ms_std": 6.860495090484619,
+     "repeats": 5,
+     "iters_per_repeat": 100
+    },
+    "threads4_bs1": {
+     "median_ms_mean": 8.828400611877441,
+     "median_ms_std": 0.40049898624420166,
+     "repeats": 5,
+     "iters_per_repeat": 100
+    },
+    "threads4_bs32": {
+     "median_ms_mean": 64.4877700805664,
+     "median_ms_std": 1.1368834972381592,
+     "repeats": 5,
+     "iters_per_repeat": 100
+    }
+   }
+  },
+  "int8_dynamic": {
+   "accuracy": 0.7557339668273926,
+   "size_mb": 15.584918975830078,
+   "latency": {
+    "threads1_bs1": {
+     "median_ms_mean": 14.2052001953125,
+     "median_ms_std": 0.42487311363220215,
+     "repeats": 5,
+     "iters_per_repeat": 100
+    },
+    "threads1_bs32": {
+     "median_ms_mean": 199.04159545898438,
+     "median_ms_std": 5.942185878753662,
+     "repeats": 5,
+     "iters_per_repeat": 100
+    },
+    "threads4_bs1": {
+     "median_ms_mean": 15.499859809875488,
+     "median_ms_std": 1.5617626905441284,
+     "repeats": 5,
+     "iters_per_repeat": 100
+    },
+    "threads4_bs32": {
+     "median_ms_mean": 73.93885803222656,
+     "median_ms_std": 1.8421356678009033,
+     "repeats": 5,
+     "iters_per_repeat": 100
+    }
+   }
+  }
+ },
+ "agreement": 0.9862385392189026,
+ "linear_param_share": 0.09399755322287422
+}

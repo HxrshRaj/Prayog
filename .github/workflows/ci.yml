@@ -17,6 +17,21 @@ jobs:
       - run: python -m pytest backend/tests -q
       - run: python -m pytest gpu -q   # skipped automatically without a CUDA GPU
 
+  interp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: requirements-interp.txt }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: hf-interp }
+      - run: pip install -r requirements-interp.txt
+      - run: python -m pytest interp/tests -q
+      - name: smoke run, IOI patching on Pythia-70M (4 prompts)
+        run: python interp/run_interp.py --smoke
+      - name: smoke run, FP32 vs INT8 quantization (32 sentences)
+        run: python interp/run_quant.py --smoke --threads 1
+
   frontend:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: frontend } }
