@@ -13,9 +13,8 @@ jobs:
         with: { python-version: "3.11", cache: pip }
       - run: sudo apt-get update && sudo apt-get install -y swig
       - run: pip install -r requirements.txt
-      - run: python -m pytest tests -q
+      - run: python -m pytest tests gpu -q   # GPU tests are skipped without a CUDA GPU; run alone, pytest exits 5 when all are skipped
       - run: python -m pytest backend/tests -q
-      - run: python -m pytest gpu -q   # skipped automatically without a CUDA GPU
 
   interp:
     runs-on: ubuntu-latest
