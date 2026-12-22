@@ -1,0 +1,26 @@
+task: classify a card or money-transfer complaint into one of six issue types
+n_train_per_class: 200      # complaints received before 2023
+n_test_per_class: 100       # received from 2023 on; used by the trained models
+n_llm_per_class: 20         # first rows of the same test set; every system is compared on these
+max_chars: 700              # narratives are cut to this length for every system
+encoder: sentence-transformers/all-MiniLM-L6-v2
+model: sentence-transformers/all-MiniLM-L6-v2
+max_len: 160
+batch_size: 16
+epochs: 4
+seeds: [0, 1, 2]
+full_lr: 1.0e-4
+lora_lr: 2.0e-3
+lora_ranks: [8]
+full_finetune: false       # set true to add a full fine-tuning arm (slow on CPU)
+lora_alpha_factor: 2
+lora_target: [query, value]
+llms: ["ollama:llama3.2:3b", "ollama:qwen3.5:2b", "gemini:gemini-2.5-flash", "groq:llama-3.3-70b-versatile"]
+machine_usd_per_hour: 0.20  # ASSUMPTION used to turn CPU seconds into a cost; not a quote
+smoke:
+  n_train_per_class: 4
+  n_test_per_class: 2
+  n_llm_per_class: 1
+  epochs: 1
+  seeds: [0]
+  llms: []

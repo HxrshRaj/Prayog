@@ -48,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        experiment: [lora_vs_full, distillation, dpo, rl_ppo, rl_ppo_lunarlander, grpo]
+        experiment: [lora_vs_full, distillation, dpo, rl_ppo, rl_ppo_lunarlander, grpo, model_selection, safety_evals, fraud_agent]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

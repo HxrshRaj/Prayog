@@ -1,0 +1,50 @@
+{
+  "title": "Tool-using fraud investigator",
+  "paper": "Yao et al. 2022, ReAct: Synergizing Reasoning and Acting in Language Models",
+  "claim": "An LLM that can query data, SHAP reasons and graph neighbours judges flagged transactions better than the risk score alone.",
+  "setup": "24 flagged Elliptic transactions (half illicit, half licit), LangGraph loop with three read-only tools and at most 4 tool rounds; every cited number is checked against the database.",
+  "result": "ollama:qwen3.5:2b: verdict accuracy 42% vs 75% for the score at 0.5. Cited facts correct 99%, tool-call error rate 0%, p50 96 s per case.",
+  "verdict": "not reproduced",
+  "verdict_reason": "Agent minus score threshold: -33% verdict accuracy on 24 cases.",
+  "mismatches": [
+    "24 cases, one run: one case is worth 4%.",
+    "A small local model; a larger one may use the evidence better.",
+    "Elliptic features are anonymised, so reason codes cannot be explained in business terms."
+  ],
+  "metrics": [
+    {
+      "metric": "verdict_accuracy",
+      "label": "verdict accuracy",
+      "chart": true
+    },
+    {
+      "metric": "illicit_caught",
+      "label": "illicit caught"
+    },
+    {
+      "metric": "licit_cleared",
+      "label": "licit cleared"
+    },
+    {
+      "metric": "evidence_correct_rate",
+      "label": "cited facts correct"
+    },
+    {
+      "metric": "tool_error_rate",
+      "label": "tool-call errors"
+    },
+    {
+      "metric": "p50_s",
+      "label": "p50 (s)",
+      "digits": 0
+    }
+  ],
+  "compare": [
+    {
+      "label": "agent vs score",
+      "metric": "verdict_accuracy",
+      "a": "ollama:qwen3.5:2b",
+      "b": "score_threshold_0.5"
+    }
+  ]
+}

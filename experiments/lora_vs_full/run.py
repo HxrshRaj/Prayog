@@ -14,10 +14,10 @@ from prayog.data import (accuracy, count_params, load_sst2, predict_logits, toke
 HERE = Path(__file__).parent
 
 
-def train_one(cfg, variant, rank, seed, data, tok_model_name):
+def train_one(cfg, variant, rank, seed, data, tok_model_name, num_labels=2):
     set_seed(seed)
     (tr_ids, tr_mask, tr_y), (va_ids, va_mask, va_y) = data
-    model = BertForSequenceClassification.from_pretrained(tok_model_name, num_labels=2)
+    model = BertForSequenceClassification.from_pretrained(tok_model_name, num_labels=num_labels)
     lr = cfg["full_lr"]
     if variant == "lora":
         lc = LoraConfig(task_type=TaskType.SEQ_CLS, r=rank, lora_alpha=cfg["lora_alpha_factor"] * rank,

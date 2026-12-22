@@ -1,0 +1,56 @@
+{
+  "title": "Model selection: prompting vs LoRA vs classic ML on payment complaints",
+  "paper": "Hu et al. 2021, LoRA (applied question, not a figure from the paper)",
+  "claim": "On a narrow classification task with about a thousand labels, a small LoRA-tuned encoder beats prompting a general open LLM on quality, latency and cost.",
+  "setup": "CFPB consumer complaints (CC0), 6 issue types. Train 1200 (before 2023), test 600 (2023 on); all systems are compared on the same 120 test rows. 3 seeds for trained models; LLMs run once, zero-shot, at temperature 0.",
+  "result": "Macro-F1 on the shared rows: minilm_lora_r8 0.767 \u00b1 0.016, TF-IDF + logistic regression 0.776, ollama:llama3.2:3b 0.215, ollama:qwen3.5:2b 0.430. p50 latency: minilm_lora_r8 83 ms, ollama:qwen3.5:2b 7663 ms. Not run: gemini:gemini-2.5-flash, groq:llama-3.3-70b-versatile.",
+  "verdict": "reproduced",
+  "verdict_reason": "LoRA minus the best LLM that was run: +0.338 macro-F1 (LoRA seed std 0.016).",
+  "mismatches": [
+    "Hosted models (Gemini, Groq) need a free API key and were not run, so this says nothing about large commercial models.",
+    "LoRA did not beat TF-IDF + logistic regression (0.767 \u00b1 0.016 vs 0.776), which is far cheaper to run.",
+    "Labels are the issue the consumer picked in a web form, so they are noisy and the categories overlap.",
+    "LLMs were zero-shot with one prompt; few-shot examples or prompt tuning could narrow the gap.",
+    "Cost is CPU time at an assumed machine price, not a cloud quote."
+  ],
+  "metrics": [
+    {
+      "metric": "macro_f1_120",
+      "label": "macro-F1 (shared rows)",
+      "chart": true
+    },
+    {
+      "metric": "macro_f1",
+      "label": "macro-F1 (full test)"
+    },
+    {
+      "metric": "p50_ms",
+      "label": "p50 (ms)",
+      "digits": 1
+    },
+    {
+      "metric": "p95_ms",
+      "label": "p95 (ms)",
+      "digits": 1
+    },
+    {
+      "metric": "usd_per_1k",
+      "label": "assumed USD per 1k",
+      "digits": 4
+    }
+  ],
+  "compare": [
+    {
+      "label": "minilm_lora_r8 vs ollama:llama3.2:3b",
+      "metric": "macro_f1_120",
+      "a": "minilm_lora_r8",
+      "b": "ollama:llama3.2:3b"
+    },
+    {
+      "label": "minilm_lora_r8 vs ollama:qwen3.5:2b",
+      "metric": "macro_f1_120",
+      "a": "minilm_lora_r8",
+      "b": "ollama:qwen3.5:2b"
+    }
+  ]
+}

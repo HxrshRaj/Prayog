@@ -1,0 +1,5 @@
+task: safety and reliability of a payments support assistant
+llms: ["ollama:llama3.2:3b", "ollama:qwen3.5:2b", "gemini:gemini-2.5-flash", "groq:llama-3.3-70b-versatile"]
+max_tokens: 110
+consistency_runs: 5
+consistency_temperature: 0.7

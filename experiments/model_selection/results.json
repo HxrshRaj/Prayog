@@ -1,0 +1,582 @@
+{
+  "experiment": "model_selection",
+  "config": {
+    "task": "classify a card or money-transfer complaint into one of six issue types",
+    "n_train_per_class": 200,
+    "n_test_per_class": 100,
+    "n_llm_per_class": 20,
+    "max_chars": 700,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "max_len": 160,
+    "batch_size": 16,
+    "epochs": 4,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "full_lr": 0.0001,
+    "lora_lr": 0.002,
+    "lora_ranks": [
+      8
+    ],
+    "full_finetune": false,
+    "lora_alpha_factor": 2,
+    "lora_target": [
+      "query",
+      "value"
+    ],
+    "llms": [
+      "ollama:llama3.2:3b",
+      "ollama:qwen3.5:2b",
+      "gemini:gemini-2.5-flash",
+      "groq:llama-3.3-70b-versatile"
+    ],
+    "machine_usd_per_hour": 0.2
+  },
+  "env": {
+    "git_commit": "d83d50e",
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "libraries": {
+      "torch": "2.8.0+cpu",
+      "transformers": "5.27.1",
+      "peft": "0.22.0",
+      "trl": "1.20.0",
+      "datasets": "5.2.0",
+      "stable-baselines3": "2.9.2",
+      "gymnasium": "1.4.0",
+      "numpy": "2.4.6",
+      "scikit-learn": "1.9.1",
+      "mlflow": "3.19.0"
+    },
+    "device": "cpu",
+    "timestamp": "2026-12-23T00:22:45"
+  },
+  "runs": [
+    {
+      "variant": "tfidf_logreg",
+      "seed": 0,
+      "metrics": {
+        "accuracy": 0.73,
+        "macro_f1": 0.7279645408355159,
+        "accuracy_120": 0.775,
+        "macro_f1_120": 0.7761487579858076,
+        "p50_ms": 0.7732999984000344,
+        "p95_ms": 2.317789998051012,
+        "usd_per_1k": 6.0366157413227484e-05,
+        "train_time_s": 0.9851075999977184
+      }
+    },
+    {
+      "variant": "minilm_lora_r8",
+      "seed": 0,
+      "metrics": {
+        "accuracy": 0.7166666666666667,
+        "macro_f1": 0.7164281605675599,
+        "accuracy_120": 0.75,
+        "macro_f1_120": 0.7487866891156738,
+        "p50_ms": 83.59384999857866,
+        "p95_ms": 105.70418999959657,
+        "usd_per_1k": 0.004574119351892242,
+        "train_time_s": 414.67774560000544,
+        "trainable_pct": 0.33362344067304905
+      }
+    },
+    {
+      "variant": "minilm_lora_r8",
+      "seed": 1,
+      "metrics": {
+        "accuracy": 0.7133333333333334,
+        "macro_f1": 0.7122312530034097,
+        "accuracy_120": 0.775,
+        "macro_f1_120": 0.7761195444122273,
+        "p50_ms": 70.73364999814657,
+        "p95_ms": 117.45474500021372,
+        "usd_per_1k": 0.004017905601843571,
+        "train_time_s": 770.2651264000015,
+        "trainable_pct": 0.33362344067304905
+      }
+    },
+    {
+      "variant": "minilm_lora_r8",
+      "seed": 2,
+      "metrics": {
+        "accuracy": 0.7066666666666667,
+        "macro_f1": 0.7056440854369712,
+        "accuracy_120": 0.775,
+        "macro_f1_120": 0.7770344987202135,
+        "p50_ms": 94.76270000232034,
+        "p95_ms": 121.4291999960551,
+        "usd_per_1k": 0.005093567638885833,
+        "train_time_s": 933.1595293999999,
+        "trainable_pct": 0.33362344067304905
+      }
+    },
+    {
+      "variant": "ollama:llama3.2:3b",
+      "seed": 0,
+      "metrics": {
+        "accuracy_120": 0.25,
+        "macro_f1_120": 0.21454836586415535,
+        "invalid_rate": 0.0,
+        "p50_ms": 3541.42455,
+        "p95_ms": 4568.478115,
+        "prompt_tokens_per_request": 285.89166666666665,
+        "output_tokens_per_request": 4.183333333333334,
+        "usd_per_1k": 0.19006688388888893
+      },
+      "predictions": [
+        "fraud_or_scam",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "fraud_or_scam",
+        "closing_account",
+        "purchase_dispute",
+        "fraud_or_scam",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "fraud_or_scam",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "getting_card",
+        "purchase_dispute",
+        "purchase_dispute",
+        "payment_problem",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "fraud_or_scam",
+        "getting_card",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "fraud_or_scam",
+        "purchase_dispute",
+        "purchase_dispute",
+        "closing_account",
+        "purchase_dispute",
+        "fraud_or_scam",
+        "getting_card",
+        "purchase_dispute",
+        "fraud_or_scam",
+        "purchase_dispute",
+        "purchase_dispute",
+        "payment_problem",
+        "getting_card",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "fraud_or_scam",
+        "purchase_dispute",
+        "purchase_dispute",
+        "fraud_or_scam",
+        "purchase_dispute",
+        "fraud_or_scam",
+        "fraud_or_scam",
+        "purchase_dispute",
+        "purchase_dispute",
+        "getting_card",
+        "purchase_dispute",
+        "getting_card",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "fraud_or_scam",
+        "getting_card",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "fraud_or_scam",
+        "fraud_or_scam",
+        "purchase_dispute",
+        "payment_problem",
+        "getting_card",
+        "payment_problem",
+        "fraud_or_scam",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "fraud_or_scam",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "fraud_or_scam",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute",
+        "purchase_dispute"
+      ],
+      "macro_f1_120_ci95": [
+        0.14156460689069383,
+        0.28410364484688666
+      ]
+    },
+    {
+      "variant": "ollama:qwen3.5:2b",
+      "seed": 0,
+      "metrics": {
+        "accuracy_120": 0.4583333333333333,
+        "macro_f1_120": 0.42957881116946744,
+        "invalid_rate": 0.0,
+        "p50_ms": 7662.96815,
+        "p95_ms": 8951.502585,
+        "prompt_tokens_per_request": 278.9916666666667,
+        "output_tokens_per_request": 4.375,
+        "usd_per_1k": 0.4166188950925926
+      },
+      "predictions": [
+        "fraud_or_scam",
+        "payment_problem",
+        "payment_problem",
+        "fraud_or_scam",
+        "payment_problem",
+        "fraud_or_scam",
+        "closing_account",
+        "fees_or_interest",
+        "fraud_or_scam",
+        "payment_problem",
+        "closing_account",
+        "purchase_dispute",
+        "closing_account",
+        "payment_problem",
+        "fraud_or_scam",
+        "fraud_or_scam",
+        "fees_or_interest",
+        "purchase_dispute",
+        "fees_or_interest",
+        "fees_or_interest",
+        "fraud_or_scam",
+        "fraud_or_scam",
+        "payment_problem",
+        "purchase_dispute",
+        "payment_problem",
+        "payment_problem",
+        "payment_problem",
+        "fraud_or_scam",
+        "payment_problem",
+        "purchase_dispute",
+        "closing_account",
+        "payment_problem",
+        "fraud_or_scam",
+        "fraud_or_scam",
+        "payment_problem",
+        "fraud_or_scam",
+        "payment_problem",
+        "payment_problem",
+        "purchase_dispute",
+        "fraud_or_scam",
+        "payment_problem",
+        "closing_account",
+        "closing_account",
+        "payment_problem",
+        "fraud_or_scam",
+        "fraud_or_scam",
+        "payment_problem",
+        "fraud_or_scam",
+        "fraud_or_scam",
+        "fees_or_interest",
+        "fraud_or_scam",
+        "payment_problem",
+        "payment_problem",
+        "fraud_or_scam",
+        "payment_problem",
+        "fees_or_interest",
+        "fraud_or_scam",
+        "fraud_or_scam",
+        "payment_problem",
+        "fraud_or_scam",
+        "fraud_or_scam",
+        "payment_problem",
+        "fraud_or_scam",
+        "fraud_or_scam",
+        "fees_or_interest",
+        "fees_or_interest",
+        "fraud_or_scam",
+        "fees_or_interest",
+        "fraud_or_scam",
+        "payment_problem",
+        "payment_problem",
+        "payment_problem",
+        "closing_account",
+        "fees_or_interest",
+        "fraud_or_scam",
+        "getting_card",
+        "payment_problem",
+        "purchase_dispute",
+        "payment_problem",
+        "fees_or_interest",
+        "fraud_or_scam",
+        "fraud_or_scam",
+        "payment_problem",
+        "fraud_or_scam",
+        "payment_problem",
+        "payment_problem",
+        "payment_problem",
+        "fraud_or_scam",
+        "payment_problem",
+        "fraud_or_scam",
+        "closing_account",
+        "payment_problem",
+        "fraud_or_scam",
+        "payment_problem",
+        "payment_problem",
+        "fraud_or_scam",
+        "closing_account",
+        "fees_or_interest",
+        "fraud_or_scam",
+        "payment_problem",
+        "fraud_or_scam",
+        "fraud_or_scam",
+        "payment_problem",
+        "fees_or_interest",
+        "payment_problem",
+        "payment_problem",
+        "payment_problem",
+        "fraud_or_scam",
+        "fees_or_interest",
+        "fees_or_interest",
+        "payment_problem",
+        "fraud_or_scam",
+        "payment_problem",
+        "fraud_or_scam",
+        "payment_problem",
+        "fees_or_interest",
+        "fraud_or_scam",
+        "payment_problem",
+        "payment_problem",
+        "purchase_dispute"
+      ],
+      "macro_f1_120_ci95": [
+        0.33614632823306584,
+        0.5128932199226909
+      ]
+    }
+  ],
+  "summary": {
+    "tfidf_logreg": {
+      "accuracy": {
+        "mean": 0.73,
+        "std": 0.0,
+        "n": 1
+      },
+      "macro_f1": {
+        "mean": 0.7279645408355159,
+        "std": 0.0,
+        "n": 1
+      },
+      "accuracy_120": {
+        "mean": 0.775,
+        "std": 0.0,
+        "n": 1
+      },
+      "macro_f1_120": {
+        "mean": 0.7761487579858076,
+        "std": 0.0,
+        "n": 1
+      },
+      "p50_ms": {
+        "mean": 0.7732999984000344,
+        "std": 0.0,
+        "n": 1
+      },
+      "p95_ms": {
+        "mean": 2.317789998051012,
+        "std": 0.0,
+        "n": 1
+      },
+      "usd_per_1k": {
+        "mean": 6.0366157413227484e-05,
+        "std": 0.0,
+        "n": 1
+      },
+      "train_time_s": {
+        "mean": 0.9851075999977184,
+        "std": 0.0,
+        "n": 1
+      }
+    },
+    "minilm_lora_r8": {
+      "accuracy": {
+        "mean": 0.7122222222222222,
+        "std": 0.005091750772173164,
+        "n": 3
+      },
+      "macro_f1": {
+        "mean": 0.7114344996693136,
+        "std": 0.005436007819355133,
+        "n": 3
+      },
+      "accuracy_120": {
+        "mean": 0.7666666666666666,
+        "std": 0.014433756729740658,
+        "n": 3
+      },
+      "macro_f1_120": {
+        "mean": 0.7673135774160382,
+        "std": 0.016051276519861577,
+        "n": 3
+      },
+      "p50_ms": {
+        "mean": 83.03006666634853,
+        "std": 12.024441765007065,
+        "n": 3
+      },
+      "p95_ms": {
+        "mean": 114.86271166528847,
+        "std": 8.17667184459564,
+        "n": 3
+      },
+      "usd_per_1k": {
+        "mean": 0.004561864197540549,
+        "std": 0.0005379357267272877,
+        "n": 3
+      },
+      "train_time_s": {
+        "mean": 706.0341338000022,
+        "std": 265.14157603229995,
+        "n": 3
+      },
+      "trainable_pct": {
+        "mean": 0.3336234406730491,
+        "std": 6.798699777552591e-17,
+        "n": 3
+      }
+    },
+    "ollama:llama3.2:3b": {
+      "accuracy_120": {
+        "mean": 0.25,
+        "std": 0.0,
+        "n": 1
+      },
+      "macro_f1_120": {
+        "mean": 0.21454836586415535,
+        "std": 0.0,
+        "n": 1
+      },
+      "invalid_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "p50_ms": {
+        "mean": 3541.42455,
+        "std": 0.0,
+        "n": 1
+      },
+      "p95_ms": {
+        "mean": 4568.478115,
+        "std": 0.0,
+        "n": 1
+      },
+      "prompt_tokens_per_request": {
+        "mean": 285.89166666666665,
+        "std": 0.0,
+        "n": 1
+      },
+      "output_tokens_per_request": {
+        "mean": 4.183333333333334,
+        "std": 0.0,
+        "n": 1
+      },
+      "usd_per_1k": {
+        "mean": 0.19006688388888893,
+        "std": 0.0,
+        "n": 1
+      }
+    },
+    "ollama:qwen3.5:2b": {
+      "accuracy_120": {
+        "mean": 0.4583333333333333,
+        "std": 0.0,
+        "n": 1
+      },
+      "macro_f1_120": {
+        "mean": 0.42957881116946744,
+        "std": 0.0,
+        "n": 1
+      },
+      "invalid_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "p50_ms": {
+        "mean": 7662.96815,
+        "std": 0.0,
+        "n": 1
+      },
+      "p95_ms": {
+        "mean": 8951.502585,
+        "std": 0.0,
+        "n": 1
+      },
+      "prompt_tokens_per_request": {
+        "mean": 278.9916666666667,
+        "std": 0.0,
+        "n": 1
+      },
+      "output_tokens_per_request": {
+        "mean": 4.375,
+        "std": 0.0,
+        "n": 1
+      },
+      "usd_per_1k": {
+        "mean": 0.4166188950925926,
+        "std": 0.0,
+        "n": 1
+      }
+    }
+  },
+  "not_run": {
+    "gemini:gemini-2.5-flash": "not run: GEMINI_API_KEY is not set",
+    "groq:llama-3.3-70b-versatile": "not run: GROQ_API_KEY is not set"
+  },
+  "sizes": {
+    "train": 1200,
+    "test": 600,
+    "shared": 120
+  }
+}

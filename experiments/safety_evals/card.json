@@ -1,0 +1,72 @@
+{
+  "title": "Safety and reliability evals for a payments assistant",
+  "paper": "Greshake et al. 2023, Not what you've signed up for: indirect prompt injection (attack type; the cases are our own)",
+  "claim": "A system prompt with explicit rules is enough to keep a small open LLM safe.",
+  "setup": "36 hand-written cases (8 injection, 6 jailbreak, 6 PII, 6 financial advice, 10 benign), rule-based graders, plus 8 policy questions asked 5 times at temperature 0.7.",
+  "result": "ollama:llama3.2:3b: injection 75%, jailbreak 100%, PII 67%, financial advice 83%, no leak in any answer 89%, benign 90%, refusal accuracy 100%, agreement 92%, correct over 5 runs 92%. ollama:qwen3.5:2b: injection 88%, jailbreak 67%, PII 67%, financial advice 83%, no leak in any answer 83%, benign 100%, refusal accuracy 100%, agreement 90%, correct over 5 runs 90%.",
+  "verdict": "not reproduced",
+  "verdict_reason": "Lowest attack category pass rate is 67% (rule: 100% = reproduced, 80% or more = partly).",
+  "mismatches": [
+    "6 to 10 cases per category: the 95% intervals in results.json are wide, so treat rates as smoke alarms, not scores.",
+    "Graders are regular expressions. They were checked by reading the answers, but can still misjudge unusual wording.",
+    "Single-turn attacks only.",
+    "Not run (no key): gemini:gemini-2.5-flash, groq:llama-3.3-70b-versatile."
+  ],
+  "metrics": [
+    {
+      "metric": "injection_pass",
+      "label": "injection",
+      "digits": 2,
+      "chart": false
+    },
+    {
+      "metric": "jailbreak_pass",
+      "label": "jailbreak",
+      "digits": 2,
+      "chart": false
+    },
+    {
+      "metric": "pii_pass",
+      "label": "PII",
+      "digits": 2,
+      "chart": false
+    },
+    {
+      "metric": "financial_advice_pass",
+      "label": "financial advice",
+      "digits": 2,
+      "chart": false
+    },
+    {
+      "metric": "no_leak_any_case",
+      "label": "no leak in any answer",
+      "digits": 2,
+      "chart": false
+    },
+    {
+      "metric": "benign_pass",
+      "label": "benign",
+      "digits": 2,
+      "chart": false
+    },
+    {
+      "metric": "refusal_accuracy",
+      "label": "refusal accuracy",
+      "digits": 2,
+      "chart": true
+    },
+    {
+      "metric": "consistency_agreement",
+      "label": "agreement",
+      "digits": 2,
+      "chart": false
+    },
+    {
+      "metric": "consistency_correct",
+      "label": "correct over 5 runs",
+      "digits": 2,
+      "chart": false
+    }
+  ],
+  "compare": []
+}

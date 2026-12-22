@@ -1,0 +1,9 @@
+task: decide whether a flagged Bitcoin transaction is illicit, with cited evidence
+llms: ["ollama:qwen3.5:2b"]
+flag_threshold: 0.2     # model score at which a transaction is sent to review
+n_illicit: 12
+n_licit: 12
+case_steps: [35, 42]    # after the model's training period, before the dark-market closure at step 43
+max_tool_rounds: 4
+max_tokens: 260
+data_seed: 0

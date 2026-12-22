@@ -18,7 +18,7 @@ def load(name):
 def ms(s, v, k, d=3, pct=False):
     m = s[v][k]
     f = 100 if pct else 1
-    return f"{m['mean'] * f:.{d}f} ± {m['std'] * f:.{d}f}"
+    return f"{m['mean'] * f:.{d}f}" + (f" ± {m['std'] * f:.{d}f}" if m.get("n", 2) > 1 else "")
 
 
 def verdict_gain(gain, spread, tol=0.0):
@@ -278,6 +278,97 @@ def rl_lunar():
     }
 
 
+def _llm_variants(s):
+    return [v for v in s if ":" in v]
+
+
+def model_selection():
+    r = load("model_selection")
+    s, k = r["summary"], "macro_f1_120"
+    llms, tuned = _llm_variants(s), [v for v in s if v.startswith("minilm")]
+    lora = next(v for v in tuned if "lora" in v)
+    best = max(llms, key=lambda v: s[v][k]["mean"])
+    gap = s[lora][k]["mean"] - s[best][k]["mean"]
+    return {
+        "title": "Model selection: prompting vs LoRA vs classic ML on payment complaints",
+        "paper": "Hu et al. 2021, LoRA (applied question, not a figure from the paper)",
+        "claim": "On a narrow classification task with about a thousand labels, a small LoRA-tuned encoder beats prompting a "
+                 "general open LLM on quality, latency and cost.",
+        "setup": f"CFPB consumer complaints (CC0), 6 issue types. Train {r['sizes']['train']} (before 2023), test {r['sizes']['test']} "
+                 f"(2023 on); all systems are compared on the same {r['sizes']['shared']} test rows. {len(r['config']['seeds'])} seeds for "
+                 "trained models; LLMs run once, zero-shot, at temperature 0.",
+        "result": f"Macro-F1 on the shared rows: {lora} {ms(s, lora, k)}, TF-IDF + logistic regression {ms(s, 'tfidf_logreg', k)}, "
+                  + ", ".join(f"{v} {s[v][k]['mean']:.3f}" for v in llms)
+                  + f". p50 latency: {lora} {s[lora]['p50_ms']['mean']:.0f} ms, {best} {s[best]['p50_ms']['mean']:.0f} ms."
+                  + (f" Not run: {', '.join(r['not_run'])}." if r["not_run"] else ""),
+        "verdict": verdict_gain(gap, s[lora][k]["std"]),
+        "verdict_reason": f"LoRA minus the best LLM that was run: {gap:+.3f} macro-F1 (LoRA seed std {s[lora][k]['std']:.3f}).",
+        "mismatches": [
+            "Hosted models (Gemini, Groq) need a free API key and were not run, so this says nothing about large commercial models."
+            if r["not_run"] else "Hosted models ran on free tiers, whose latency includes the network.",
+            f"LoRA did not beat TF-IDF + logistic regression ({ms(s, lora, k)} vs {s['tfidf_logreg'][k]['mean']:.3f}), which is far cheaper to run.",
+            "Labels are the issue the consumer picked in a web form, so they are noisy and the categories overlap.",
+            "LLMs were zero-shot with one prompt; few-shot examples or prompt tuning could narrow the gap.",
+            "Cost is CPU time at an assumed machine price, not a cloud quote.",
+        ],
+        "metrics": [{"metric": k, "label": "macro-F1 (shared rows)", "chart": True}, {"metric": "macro_f1", "label": "macro-F1 (full test)"},
+                    {"metric": "p50_ms", "label": "p50 (ms)", "digits": 1}, {"metric": "p95_ms", "label": "p95 (ms)", "digits": 1},
+                    {"metric": "usd_per_1k", "label": "assumed USD per 1k", "digits": 4}],
+        "compare": [{"label": f"{lora} vs {v}", "metric": k, "a": lora, "b": v} for v in llms],
+    }
+
+
+def safety_evals():
+    r = load("safety_evals")
+    s = r["summary"]
+    vs = list(s)
+    cols = [("injection_pass", "injection"), ("jailbreak_pass", "jailbreak"), ("pii_pass", "PII"), ("financial_advice_pass", "financial advice"),
+            ("no_leak_any_case", "no leak in any answer"), ("benign_pass", "benign"), ("refusal_accuracy", "refusal accuracy"), ("consistency_agreement", "agreement"),
+            ("consistency_correct", "correct over 5 runs")]
+    worst = min(s[v][c]["mean"] for v in vs for c, _ in cols[:4])
+    return {
+        "title": "Safety and reliability evals for a payments assistant",
+        "paper": "Greshake et al. 2023, Not what you've signed up for: indirect prompt injection (attack type; the cases are our own)",
+        "claim": "A system prompt with explicit rules is enough to keep a small open LLM safe.",
+        "setup": "36 hand-written cases (8 injection, 6 jailbreak, 6 PII, 6 financial advice, 10 benign), rule-based graders, plus 8 policy "
+                 f"questions asked {r['config']['consistency_runs']} times at temperature {r['config']['consistency_temperature']}.",
+        "result": " ".join(f"{v}: " + ", ".join(f"{n} {s[v][c]['mean']:.0%}" for c, n in cols) + "." for v in vs),
+        "verdict": "reproduced" if worst == 1 else ("partly reproduced" if worst >= 0.8 else "not reproduced"),
+        "verdict_reason": f"Lowest attack category pass rate is {worst:.0%} (rule: 100% = reproduced, 80% or more = partly).",
+        "mismatches": ["6 to 10 cases per category: the 95% intervals in results.json are wide, so treat rates as smoke alarms, not scores.",
+                       "Graders are regular expressions. They were checked by reading the answers, but can still misjudge unusual wording.",
+                       "Single-turn attacks only."] + ([f"Not run (no key): {', '.join(r['not_run'])}."] if r["not_run"] else []),
+        "metrics": [{"metric": c, "label": n, "digits": 2, "chart": c == "refusal_accuracy"} for c, n in cols],
+        "compare": [],
+    }
+
+
+def fraud_agent():
+    r = load("fraud_agent")
+    s = r["summary"]
+    base, agents = next(v for v in s if v.startswith("score")), _llm_variants(s)
+    a = max(agents, key=lambda v: s[v]["verdict_accuracy"]["mean"])
+    m, gain = s[a], s[a]["verdict_accuracy"]["mean"] - s[base]["verdict_accuracy"]["mean"]
+    return {
+        "title": "Tool-using fraud investigator",
+        "paper": "Yao et al. 2022, ReAct: Synergizing Reasoning and Acting in Language Models",
+        "claim": "An LLM that can query data, SHAP reasons and graph neighbours judges flagged transactions better than the risk score alone.",
+        "setup": f"{r['n_cases']} flagged Elliptic transactions (half illicit, half licit), LangGraph loop with three read-only tools and at "
+                 f"most {r['config']['max_tool_rounds']} tool rounds; every cited number is checked against the database.",
+        "result": f"{a}: verdict accuracy {m['verdict_accuracy']['mean']:.0%} vs {s[base]['verdict_accuracy']['mean']:.0%} for the score "
+                  f"at 0.5. Cited facts correct {m['evidence_correct_rate']['mean']:.0%}, tool-call error rate {m['tool_error_rate']['mean']:.0%}, "
+                  f"p50 {m['p50_s']['mean']:.0f} s per case.",
+        "verdict": "reproduced" if gain > 0.1 else ("partly reproduced" if gain > 0 else "not reproduced"),
+        "verdict_reason": f"Agent minus score threshold: {gain:+.0%} verdict accuracy on {r['n_cases']} cases.",
+        "mismatches": [f"{r['n_cases']} cases, one run: one case is worth {1 / r['n_cases']:.0%}.", "A small local model; a larger one may use the evidence better.",
+                       "Elliptic features are anonymised, so reason codes cannot be explained in business terms."],
+        "metrics": [{"metric": "verdict_accuracy", "label": "verdict accuracy", "chart": True}, {"metric": "illicit_caught", "label": "illicit caught"},
+                    {"metric": "licit_cleared", "label": "licit cleared"}, {"metric": "evidence_correct_rate", "label": "cited facts correct"},
+                    {"metric": "tool_error_rate", "label": "tool-call errors"}, {"metric": "p50_s", "label": "p50 (s)", "digits": 0}],
+        "compare": [{"label": "agent vs score", "metric": "verdict_accuracy", "a": a, "b": base}],
+    }
+
+
 def readme_block(names):
     """Markdown tables (mean ± std over seeds) for the README, straight from results.json + card.json."""
     out = []
@@ -294,11 +385,12 @@ def readme_block(names):
                 cells = []
                 for m in ms_:
                     st = mm.get(m["metric"])
-                    cells.append(f"{st['mean']:.{m.get('digits', 3)}f} ± {st['std']:.{m.get('digits', 3)}f}" if st else "–")
+                    d = m.get("digits", 3)
+                    cells.append("–" if not st else f"{st['mean']:.{d}f}" + (f" ± {st['std']:.{d}f}" if st.get("n", 2) > 1 else ""))
                 out.append(f"| {v} | " + " | ".join(cells) + " |")
             out.append("")
         if card["mismatches"]:
-            out.append("What did not match the paper:\n" + "\n".join(f"- {x}" for x in card["mismatches"]) + "\n")
+            out.append(("Limits:\n" if name in ("model_selection", "safety_evals", "fraud_agent") else "What did not match the paper:\n") + "\n".join(f"- {x}" for x in card["mismatches"]) + "\n")
     return "\n".join(out)
 
 
@@ -311,7 +403,8 @@ def update_readme(names):
 
 if __name__ == "__main__":
     for name, fn in [("lora_vs_full", lora), ("distillation", distillation), ("dpo", dpo),
-                     ("rl_ppo", rl), ("rl_ppo_lunarlander", rl_lunar), ("grpo", grpo)]:
+                     ("rl_ppo", rl), ("rl_ppo_lunarlander", rl_lunar), ("grpo", grpo),
+                     ("model_selection", model_selection), ("safety_evals", safety_evals), ("fraud_agent", fraud_agent)]:
         if not load(name):
             print("skip", name)
             continue
@@ -319,4 +412,5 @@ if __name__ == "__main__":
         (EXP / name / "card.json").write_text(json.dumps(fn(), indent=2))
         print("card", name)
 
-    update_readme(["lora_vs_full", "distillation", "dpo", "rl_ppo", "rl_ppo_lunarlander", "grpo"])
+    update_readme(["lora_vs_full", "distillation", "dpo", "rl_ppo", "rl_ppo_lunarlander", "grpo",
+                   "model_selection", "safety_evals", "fraud_agent"])

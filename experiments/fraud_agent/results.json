@@ -1,0 +1,1889 @@
+{
+  "experiment": "fraud_agent",
+  "config": {
+    "task": "decide whether a flagged Bitcoin transaction is illicit, with cited evidence",
+    "llms": [
+      "ollama:qwen3.5:2b"
+    ],
+    "flag_threshold": 0.2,
+    "n_illicit": 12,
+    "n_licit": 12,
+    "case_steps": [
+      35,
+      42
+    ],
+    "max_tool_rounds": 4,
+    "max_tokens": 260,
+    "data_seed": 0
+  },
+  "env": {
+    "git_commit": "d83d50e",
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "libraries": {
+      "torch": "2.8.0+cpu",
+      "transformers": "5.27.1",
+      "peft": "0.22.0",
+      "trl": "1.20.0",
+      "datasets": "5.2.0",
+      "stable-baselines3": "2.9.2",
+      "gymnasium": "1.4.0",
+      "numpy": "2.4.6",
+      "scikit-learn": "1.9.1",
+      "mlflow": "3.19.0"
+    },
+    "device": "cpu",
+    "timestamp": "2026-12-22T23:01:41"
+  },
+  "runs": [
+    {
+      "variant": "score_threshold_0.5",
+      "seed": 0,
+      "metrics": {
+        "verdict_accuracy": 0.75,
+        "illicit_caught": 1.0,
+        "licit_cleared": 0.5
+      }
+    },
+    {
+      "variant": "ollama:qwen3.5:2b",
+      "seed": 0,
+      "metrics": {
+        "verdict_accuracy": 0.4166666666666667,
+        "illicit_caught": 0.5,
+        "licit_cleared": 0.3333333333333333,
+        "evidence_correct_rate": 0.9880952380952381,
+        "notes_with_all_evidence_correct": 0.9583333333333334,
+        "tool_error_rate": 0.0,
+        "tool_calls_per_case": 3.0,
+        "used_all_three_tools": 1.0,
+        "prompt_tokens_per_case": 2466.2083333333335,
+        "output_tokens_per_case": 545.25,
+        "p50_s": 96.43333855,
+        "p95_s": 111.35936583999998
+      },
+      "verdict_ci95": [
+        0.24467347246538232,
+        0.6116566235061137
+      ],
+      "cases": [
+        {
+          "tx_id": 62601402,
+          "label": "licit",
+          "risk_score": 0.8848,
+          "verdict": "licit",
+          "correct": true,
+          "evidence_n": 4,
+          "evidence_correct": 4,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2345,
+          "output_tokens": 516,
+          "seconds": 93.92795860000001,
+          "facts": {
+            "risk_score": 0.8848,
+            "n_inputs": 1,
+            "n_outputs": 0,
+            "time_step": 35,
+            "n_neighbours": 1,
+            "high_risk_neighbours": 0,
+            "mean_neighbour_risk": 0.0,
+            "top_reason_shap": 1.808
+          },
+          "result": {
+            "note": "The transaction is **licit** despite a high risk score of 0.8848, as the primary driver (local_52) was negative (-0.486) and the neighbour had a zero risk score.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.8848
+              },
+              {
+                "fact": "n_inputs",
+                "value": 1
+              },
+              {
+                "fact": "n_outputs",
+                "value": 0
+              },
+              {
+                "fact": "mean_neighbour_risk",
+                "value": 0.0
+              }
+            ],
+            "verdict": "licit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 62601402"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 62601402
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 62601402
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 63018297,
+          "label": "licit",
+          "risk_score": 0.7455,
+          "verdict": "illicit",
+          "correct": false,
+          "evidence_n": 3,
+          "evidence_correct": 3,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2547,
+          "output_tokens": 570,
+          "seconds": 103.91670579999999,
+          "facts": {
+            "risk_score": 0.7455,
+            "n_inputs": 2,
+            "n_outputs": 1,
+            "time_step": 35,
+            "n_neighbours": 3,
+            "high_risk_neighbours": 0,
+            "mean_neighbour_risk": 0.0135,
+            "top_reason_shap": 2.348
+          },
+          "result": {
+            "note": "The transaction is flagged as **illicit** due to a high risk score of 0.7455 driven by feature local_52 (value -0.488) and local_54 (value -0.468). Although the model's neighbours have low mean risk (0.0135), the transaction itself carries a significant probability of being illicit.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.7455
+              },
+              {
+                "fact": "n_inputs",
+                "value": 2
+              },
+              {
+                "fact": "n_outputs",
+                "value": 1
+              }
+            ],
+            "verdict": "illicit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 63018297"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 63018297
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 63018297
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 70333393,
+          "label": "illicit",
+          "risk_score": 0.9946,
+          "verdict": "licit",
+          "correct": false,
+          "evidence_n": 3,
+          "evidence_correct": 3,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2475,
+          "output_tokens": 531,
+          "seconds": 98.76005599999999,
+          "facts": {
+            "risk_score": 0.9946,
+            "n_inputs": 1,
+            "n_outputs": 1,
+            "time_step": 35,
+            "n_neighbours": 2,
+            "high_risk_neighbours": 0,
+            "mean_neighbour_risk": 0.0001,
+            "top_reason_shap": 3.334
+          },
+          "result": {
+            "note": "The transaction was flagged due to a low risk score of 0.9946 and a compliant local_52 feature of -0.488, but it is isolated from other high-risk activity.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.9946
+              },
+              {
+                "fact": "n_inputs",
+                "value": 1
+              },
+              {
+                "fact": "n_outputs",
+                "value": 1
+              }
+            ],
+            "verdict": "licit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 70333393"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 70333393
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 70333393
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 116058585,
+          "label": "illicit",
+          "risk_score": 0.9996,
+          "verdict": "licit",
+          "correct": false,
+          "evidence_n": 4,
+          "evidence_correct": 4,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2456,
+          "output_tokens": 576,
+          "seconds": 100.4750764,
+          "facts": {
+            "risk_score": 0.9996,
+            "n_inputs": 1,
+            "n_outputs": 1,
+            "time_step": 38,
+            "n_neighbours": 2,
+            "high_risk_neighbours": 0,
+            "mean_neighbour_risk": 0.0001,
+            "top_reason_shap": 2.763
+          },
+          "result": {
+            "note": "The transaction was flagged as potentially illicit due to a high risk score of 0.9996 driven by low local activity features (local_52: -0.488, local_89: -0.694). However, the neighbours analysis revealed only two connections with negligible risk scores (mean: 0.0001), indicating no illicit network association.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.9996
+              },
+              {
+                "fact": "n_inputs",
+                "value": 1
+              },
+              {
+                "fact": "n_outputs",
+                "value": 1
+              },
+              {
+                "fact": "mean_neighbour_risk",
+                "value": 0.0001
+              }
+            ],
+            "verdict": "licit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 116058585"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 116058585
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 116058585
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 161406701,
+          "label": "illicit",
+          "risk_score": 0.9993,
+          "verdict": "licit",
+          "correct": false,
+          "evidence_n": 4,
+          "evidence_correct": 4,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2403,
+          "output_tokens": 518,
+          "seconds": 94.1066211,
+          "facts": {
+            "risk_score": 0.9993,
+            "n_inputs": 0,
+            "n_outputs": 1,
+            "time_step": 39,
+            "n_neighbours": 1,
+            "high_risk_neighbours": 0,
+            "mean_neighbour_risk": 0.0002,
+            "top_reason_shap": 3.098
+          },
+          "result": {
+            "note": "The transaction was flagged as potentially illicit due to an isolated network structure.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.9993
+              },
+              {
+                "fact": "n_inputs",
+                "value": 0
+              },
+              {
+                "fact": "n_outputs",
+                "value": 1
+              },
+              {
+                "fact": "mean_neighbour_risk",
+                "value": 0.0002
+              }
+            ],
+            "verdict": "licit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 161406701"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 161406701
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 161406701
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 12664249,
+          "label": "illicit",
+          "risk_score": 0.9804,
+          "verdict": "illicit",
+          "correct": true,
+          "evidence_n": 4,
+          "evidence_correct": 4,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2533,
+          "output_tokens": 560,
+          "seconds": 100.4166307,
+          "facts": {
+            "risk_score": 0.9804,
+            "n_inputs": 1,
+            "n_outputs": 2,
+            "time_step": 41,
+            "n_neighbours": 3,
+            "high_risk_neighbours": 2,
+            "mean_neighbour_risk": 0.5993,
+            "top_reason_shap": 2.327
+          },
+          "result": {
+            "note": "The transaction was flagged as **illicit** due to a dominant negative signal in feature `local_52` (value: -0.488) combined with high-risk neighbors including `12664247` (score: 0.9924).",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.9804
+              },
+              {
+                "fact": "n_inputs",
+                "value": 1
+              },
+              {
+                "fact": "n_outputs",
+                "value": 2
+              },
+              {
+                "fact": "high_risk_neighbours",
+                "value": 2
+              }
+            ],
+            "verdict": "illicit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 12664249"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 12664249
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 12664249
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 72299921,
+          "label": "licit",
+          "risk_score": 0.4357,
+          "verdict": "illicit",
+          "correct": false,
+          "evidence_n": 3,
+          "evidence_correct": 3,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2477,
+          "output_tokens": 574,
+          "seconds": 100.19605390000001,
+          "facts": {
+            "risk_score": 0.4357,
+            "n_inputs": 0,
+            "n_outputs": 2,
+            "time_step": 42,
+            "n_neighbours": 2,
+            "high_risk_neighbours": 1,
+            "mean_neighbour_risk": 0.3276,
+            "top_reason_shap": 2.246
+          },
+          "result": {
+            "note": "The transaction was flagged due to a high local_1 feature (0.048) and significant negative contributions from local_58 (-0.173), local_40 (-0.239), and local_15 (-0.054). The model assigned a risk score of 0.4357, indicating a ~43.6% probability of illicit activity.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.4357
+              },
+              {
+                "fact": "n_inputs",
+                "value": 0
+              },
+              {
+                "fact": "n_outputs",
+                "value": 2
+              }
+            ],
+            "verdict": "illicit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 72299921"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 72299921
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 72299921
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 12806175,
+          "label": "licit",
+          "risk_score": 0.442,
+          "verdict": "illicit",
+          "correct": false,
+          "evidence_n": 3,
+          "evidence_correct": 3,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2389,
+          "output_tokens": 533,
+          "seconds": 93.8736443,
+          "facts": {
+            "risk_score": 0.442,
+            "n_inputs": 0,
+            "n_outputs": 1,
+            "time_step": 41,
+            "n_neighbours": 1,
+            "high_risk_neighbours": 0,
+            "mean_neighbour_risk": 0.0,
+            "top_reason_shap": 1.028
+          },
+          "result": {
+            "note": "The transaction is flagged as potentially illicit due to a high risk score of 0.442 driven by local_58 (-0.173) and local_15 (-0.056).",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.442
+              },
+              {
+                "fact": "n_inputs",
+                "value": 0
+              },
+              {
+                "fact": "n_outputs",
+                "value": 1
+              }
+            ],
+            "verdict": "illicit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 12806175"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 12806175
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 12806175
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 69285652,
+          "label": "licit",
+          "risk_score": 0.8319,
+          "verdict": "licit",
+          "correct": true,
+          "evidence_n": 2,
+          "evidence_correct": 2,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2675,
+          "output_tokens": 510,
+          "seconds": 98.8514486,
+          "facts": {
+            "risk_score": 0.8319,
+            "n_inputs": 4,
+            "n_outputs": 1,
+            "time_step": 35,
+            "n_neighbours": 5,
+            "high_risk_neighbours": 0,
+            "mean_neighbour_risk": 0.0881,
+            "top_reason_shap": 2.664
+          },
+          "result": {
+            "note": "The model flagged transaction 69285652 as illicit (score: 0.8319), but analysis shows it is likely a false alarm.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.8319
+              },
+              {
+                "fact": "mean_neighbour_risk",
+                "value": 0.0881
+              }
+            ],
+            "verdict": "licit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 69285652"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 69285652
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 69285652
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 12662327,
+          "label": "illicit",
+          "risk_score": 0.9995,
+          "verdict": "licit",
+          "correct": false,
+          "evidence_n": 4,
+          "evidence_correct": 4,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2475,
+          "output_tokens": 556,
+          "seconds": 99.735507,
+          "facts": {
+            "risk_score": 0.9995,
+            "n_inputs": 1,
+            "n_outputs": 1,
+            "time_step": 41,
+            "n_neighbours": 2,
+            "high_risk_neighbours": 0,
+            "mean_neighbour_risk": 0.1344,
+            "top_reason_shap": 3.135
+          },
+          "result": {
+            "note": "The transaction is **licit** despite a high model score of 0.9995, as the negative SHAP values for local features indicate low-risk characteristics rather than illicit activity.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.9995
+              },
+              {
+                "fact": "n_inputs",
+                "value": 1
+              },
+              {
+                "fact": "n_outputs",
+                "value": 1
+              },
+              {
+                "fact": "mean_neighbour_risk",
+                "value": 0.1344
+              }
+            ],
+            "verdict": "licit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 12662327"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 12662327
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 12662327
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 67594178,
+          "label": "illicit",
+          "risk_score": 0.9958,
+          "verdict": "illicit",
+          "correct": true,
+          "evidence_n": 4,
+          "evidence_correct": 4,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2477,
+          "output_tokens": 615,
+          "seconds": 106.23579219999999,
+          "facts": {
+            "risk_score": 0.9958,
+            "n_inputs": 1,
+            "n_outputs": 1,
+            "time_step": 35,
+            "n_neighbours": 2,
+            "high_risk_neighbours": 1,
+            "mean_neighbour_risk": 0.4738,
+            "top_reason_shap": 2.855
+          },
+          "result": {
+            "note": "The transaction was flagged as **illicit** due to a high risk score of 0.9958 driven by local features including local_52 (-0.488), local_1 (-0.128), and local_79 (-1.472). The neighbor analysis revealed a high-risk sender (tx_id: 68995268) with a risk score of 0.9472 sending funds to this transaction.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.9958
+              },
+              {
+                "fact": "n_inputs",
+                "value": 1
+              },
+              {
+                "fact": "n_outputs",
+                "value": 1
+              },
+              {
+                "fact": "high_risk_neighbours",
+                "value": 1
+              }
+            ],
+            "verdict": "illicit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 67594178"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 67594178
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 67594178
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 68943318,
+          "label": "illicit",
+          "risk_score": 0.9997,
+          "verdict": "illicit",
+          "correct": true,
+          "evidence_n": 2,
+          "evidence_correct": 2,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2405,
+          "output_tokens": 498,
+          "seconds": 93.0264974,
+          "facts": {
+            "risk_score": 0.9997,
+            "n_inputs": 0,
+            "n_outputs": 1,
+            "time_step": 35,
+            "n_neighbours": 1,
+            "high_risk_neighbours": 1,
+            "mean_neighbour_risk": 0.7922,
+            "top_reason_shap": 2.878
+          },
+          "result": {
+            "note": "The transaction was flagged as **illicit** due to an extremely high risk score of 0.9997 and a single output node structure.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.9997
+              },
+              {
+                "fact": "n_outputs",
+                "value": 1
+              }
+            ],
+            "verdict": "illicit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 68943318"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 68943318
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 68943318
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 71989985,
+          "label": "illicit",
+          "risk_score": 0.9996,
+          "verdict": "licit",
+          "correct": false,
+          "evidence_n": 3,
+          "evidence_correct": 3,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2342,
+          "output_tokens": 473,
+          "seconds": 89.9018968,
+          "facts": {
+            "risk_score": 0.9996,
+            "n_inputs": 0,
+            "n_outputs": 1,
+            "time_step": 42,
+            "n_neighbours": 1,
+            "high_risk_neighbours": 0,
+            "mean_neighbour_risk": 0.0162,
+            "top_reason_shap": 2.969
+          },
+          "result": {
+            "note": "The model flagged transaction 71989985 as illicit (0.9996), but this is a false alarm because the top risk drivers are negative SHAP values indicating an output-only transaction, which is normal behavior.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.9996
+              },
+              {
+                "fact": "n_inputs",
+                "value": 0
+              },
+              {
+                "fact": "n_outputs",
+                "value": 1
+              }
+            ],
+            "verdict": "licit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 71989985"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 71989985
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 71989985
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 73230612,
+          "label": "licit",
+          "risk_score": 0.3591,
+          "verdict": "illicit",
+          "correct": false,
+          "evidence_n": 2,
+          "evidence_correct": 2,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2543,
+          "output_tokens": 550,
+          "seconds": 102.3760364,
+          "facts": {
+            "risk_score": 0.3591,
+            "n_inputs": 1,
+            "n_outputs": 2,
+            "time_step": 42,
+            "n_neighbours": 3,
+            "high_risk_neighbours": 0,
+            "mean_neighbour_risk": 0.0048,
+            "top_reason_shap": 2.597
+          },
+          "result": {
+            "note": "The transaction is flagged as **illicit** due to a high risk score of 0.3591 driven primarily by feature local_1 (value 0.048). Evidence: The model's probability of illicit activity was 0.3591, and the top driver local_1 had a SHAP value of 2.597.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.3591
+              },
+              {
+                "fact": "top_reason_shap",
+                "value": 2.597
+              }
+            ],
+            "verdict": "illicit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 73230612"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 73230612
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 73230612
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 71988422,
+          "label": "illicit",
+          "risk_score": 0.9995,
+          "verdict": "illicit",
+          "correct": true,
+          "evidence_n": 4,
+          "evidence_correct": 4,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2456,
+          "output_tokens": 584,
+          "seconds": 1683.9593078,
+          "facts": {
+            "risk_score": 0.9995,
+            "n_inputs": 1,
+            "n_outputs": 1,
+            "time_step": 42,
+            "n_neighbours": 2,
+            "high_risk_neighbours": 0,
+            "mean_neighbour_risk": 0.0321,
+            "top_reason_shap": 2.673
+          },
+          "result": {
+            "note": "The transaction is flagged as **illicit** due to a high risk score of 0.9995 driven by low local activity features (local_52: -0.488, local_89: -0.694). However, the neighbours are both low-risk with mean risk of 0.0321 and highest risk of 0.0481.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.9995
+              },
+              {
+                "fact": "n_inputs",
+                "value": 1
+              },
+              {
+                "fact": "n_outputs",
+                "value": 1
+              },
+              {
+                "fact": "mean_neighbour_risk",
+                "value": 0.0321
+              }
+            ],
+            "verdict": "illicit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 71988422"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 71988422
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 71988422
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 54915900,
+          "label": "licit",
+          "risk_score": 0.8618,
+          "verdict": "licit",
+          "correct": true,
+          "evidence_n": 4,
+          "evidence_correct": 4,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2445,
+          "output_tokens": 509,
+          "seconds": 112.2568021,
+          "facts": {
+            "risk_score": 0.8618,
+            "n_inputs": 1,
+            "n_outputs": 1,
+            "time_step": 35,
+            "n_neighbours": 2,
+            "high_risk_neighbours": 1,
+            "mean_neighbour_risk": 0.501,
+            "top_reason_shap": 2.231
+          },
+          "result": {
+            "note": "The transaction is **licit** due to isolated behavior and negative risk drivers.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.8618
+              },
+              {
+                "fact": "n_inputs",
+                "value": 1
+              },
+              {
+                "fact": "n_outputs",
+                "value": 1
+              },
+              {
+                "fact": "mean_neighbour_risk",
+                "value": 0.501
+              }
+            ],
+            "verdict": "licit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 54915900"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 54915900
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 54915900
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 201456554,
+          "label": "licit",
+          "risk_score": 0.2253,
+          "verdict": "illicit",
+          "correct": false,
+          "evidence_n": 4,
+          "evidence_correct": 3,
+          "evidence_wrong": [
+            {
+              "fact": "risk_score",
+              "value": 0.0352
+            }
+          ],
+          "all_evidence_correct": false,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2489,
+          "output_tokens": 556,
+          "seconds": 106.27389369999999,
+          "facts": {
+            "risk_score": 0.2253,
+            "n_inputs": 2,
+            "n_outputs": 0,
+            "time_step": 36,
+            "n_neighbours": 2,
+            "high_risk_neighbours": 0,
+            "mean_neighbour_risk": 0.0177,
+            "top_reason_shap": 1.885
+          },
+          "result": {
+            "note": "The transaction was flagged as potentially illicit due to a high-risk local feature (local_52) and another significant negative indicator (local_79), despite having low-risk neighbours.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.2253
+              },
+              {
+                "fact": "n_inputs",
+                "value": 2
+              },
+              {
+                "fact": "n_outputs",
+                "value": 0
+              },
+              {
+                "fact": "risk_score",
+                "value": 0.0352
+              }
+            ],
+            "verdict": "illicit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 201456554"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 201456554
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 201456554
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 71990017,
+          "label": "illicit",
+          "risk_score": 0.9998,
+          "verdict": "licit",
+          "correct": false,
+          "evidence_n": 4,
+          "evidence_correct": 4,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2401,
+          "output_tokens": 496,
+          "seconds": 88.939852,
+          "facts": {
+            "risk_score": 0.9998,
+            "n_inputs": 1,
+            "n_outputs": 1,
+            "time_step": 42,
+            "n_neighbours": 2,
+            "high_risk_neighbours": 0,
+            "mean_neighbour_risk": 0.0101,
+            "top_reason_shap": 3.02
+          },
+          "result": {
+            "note": "The model flagged transaction 71990017 as illicit (risk_score: 0.9998), but analysis shows this is a false alarm due to negative feature values indicating normal patterns and the absence of high-risk neighbours.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.9998
+              },
+              {
+                "fact": "n_inputs",
+                "value": 1
+              },
+              {
+                "fact": "n_outputs",
+                "value": 1
+              },
+              {
+                "fact": "mean_neighbour_risk",
+                "value": 0.0101
+              }
+            ],
+            "verdict": "licit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 71990017"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 71990017
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 71990017
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 30179316,
+          "label": "illicit",
+          "risk_score": 0.9964,
+          "verdict": "illicit",
+          "correct": true,
+          "evidence_n": 3,
+          "evidence_correct": 3,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2695,
+          "output_tokens": 529,
+          "seconds": 92.6269361,
+          "facts": {
+            "risk_score": 0.9964,
+            "n_inputs": 177,
+            "n_outputs": 0,
+            "time_step": 37,
+            "n_neighbours": 177,
+            "high_risk_neighbours": 22,
+            "mean_neighbour_risk": 0.159,
+            "top_reason_shap": 2.479
+          },
+          "result": {
+            "note": "The transaction is classified as **illicit** due to an extremely high risk score of 0.9964 and a structure of 177 inputs with 0 outputs.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.9964
+              },
+              {
+                "fact": "n_inputs",
+                "value": 177
+              },
+              {
+                "fact": "n_outputs",
+                "value": 0
+              }
+            ],
+            "verdict": "illicit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 30179316"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 30179316
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 30179316
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 93136339,
+          "label": "licit",
+          "risk_score": 0.2345,
+          "verdict": "licit",
+          "correct": true,
+          "evidence_n": 4,
+          "evidence_correct": 4,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2334,
+          "output_tokens": 493,
+          "seconds": 88.27158940000001,
+          "facts": {
+            "risk_score": 0.2345,
+            "n_inputs": 0,
+            "n_outputs": 1,
+            "time_step": 39,
+            "n_neighbours": 1,
+            "high_risk_neighbours": 0,
+            "mean_neighbour_risk": 0.03,
+            "top_reason_shap": 2.549
+          },
+          "result": {
+            "note": "The model flagged transaction 93136339 as illicit (risk_score: 0.2345), but the low SHAP values and isolated status suggest a false alarm.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.2345
+              },
+              {
+                "fact": "n_inputs",
+                "value": 0
+              },
+              {
+                "fact": "n_outputs",
+                "value": 1
+              },
+              {
+                "fact": "mean_neighbour_risk",
+                "value": 0.03
+              }
+            ],
+            "verdict": "licit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 93136339"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 93136339
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 93136339
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 98072243,
+          "label": "licit",
+          "risk_score": 0.571,
+          "verdict": "illicit",
+          "correct": false,
+          "evidence_n": 4,
+          "evidence_correct": 4,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2475,
+          "output_tokens": 594,
+          "seconds": 89.4797733,
+          "facts": {
+            "risk_score": 0.571,
+            "n_inputs": 1,
+            "n_outputs": 1,
+            "time_step": 40,
+            "n_neighbours": 2,
+            "high_risk_neighbours": 0,
+            "mean_neighbour_risk": 0.0035,
+            "top_reason_shap": 2.22
+          },
+          "result": {
+            "note": "The transaction is flagged as **illicit** due to a high risk score of 0.571 driven by local feature `local_2` (value: 1.019) and `local_79` (value: -1.472). The single input/output structure combined with these specific SHAP values suggests the model perceives this transfer as anomalous.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.571
+              },
+              {
+                "fact": "n_inputs",
+                "value": 1
+              },
+              {
+                "fact": "n_outputs",
+                "value": 1
+              },
+              {
+                "fact": "high_risk_neighbours",
+                "value": 0
+              }
+            ],
+            "verdict": "illicit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 98072243"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 98072243
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 98072243
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 68956752,
+          "label": "illicit",
+          "risk_score": 0.9996,
+          "verdict": "illicit",
+          "correct": true,
+          "evidence_n": 4,
+          "evidence_correct": 4,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2406,
+          "output_tokens": 605,
+          "seconds": 91.6631193,
+          "facts": {
+            "risk_score": 0.9996,
+            "n_inputs": 0,
+            "n_outputs": 1,
+            "time_step": 35,
+            "n_neighbours": 1,
+            "high_risk_neighbours": 1,
+            "mean_neighbour_risk": 0.7922,
+            "top_reason_shap": 2.979
+          },
+          "result": {
+            "note": "The transaction was flagged as **illicit** due to an extremely high risk score of 0.9996 and a pure outgoing structure (0 inputs, 1 output). The primary drivers for this classification were the negative SHAP values for local_52 (-0.488), local_89 (-0.694), and local_75 (-0.094), which collectively outweighed other features.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.9996
+              },
+              {
+                "fact": "n_inputs",
+                "value": 0
+              },
+              {
+                "fact": "n_outputs",
+                "value": 1
+              },
+              {
+                "fact": "high_risk_neighbours",
+                "value": 1
+              }
+            ],
+            "verdict": "illicit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 68956752"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 68956752
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 68956752
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 12692685,
+          "label": "licit",
+          "risk_score": 0.7279,
+          "verdict": "illicit",
+          "correct": false,
+          "evidence_n": 4,
+          "evidence_correct": 4,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2401,
+          "output_tokens": 595,
+          "seconds": 90.9615912,
+          "facts": {
+            "risk_score": 0.7279,
+            "n_inputs": 0,
+            "n_outputs": 1,
+            "time_step": 41,
+            "n_neighbours": 1,
+            "high_risk_neighbours": 0,
+            "mean_neighbour_risk": 0.088,
+            "top_reason_shap": 1.142
+          },
+          "result": {
+            "note": "The transaction is flagged as **illicit** due to a high risk score of 0.7279 driven primarily by local_58 (-0.173) and local_1 (1.655). The single neighbour, tx_id 12692681, has a low risk score of 0.088.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.7279
+              },
+              {
+                "fact": "n_inputs",
+                "value": 0
+              },
+              {
+                "fact": "n_outputs",
+                "value": 1
+              },
+              {
+                "fact": "mean_neighbour_risk",
+                "value": 0.088
+              }
+            ],
+            "verdict": "illicit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 12692685"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 12692685
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 12692685
+              },
+              "ok": true
+            }
+          ]
+        },
+        {
+          "tx_id": 73078614,
+          "label": "licit",
+          "risk_score": 0.2126,
+          "verdict": "illicit",
+          "correct": false,
+          "evidence_n": 4,
+          "evidence_correct": 4,
+          "evidence_wrong": [],
+          "all_evidence_correct": true,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "used_all_three_tools": true,
+          "looked_up_other_tx": false,
+          "calls": 3,
+          "prompt_tokens": 2545,
+          "output_tokens": 545,
+          "seconds": 88.3405843,
+          "facts": {
+            "risk_score": 0.2126,
+            "n_inputs": 1,
+            "n_outputs": 2,
+            "time_step": 42,
+            "n_neighbours": 3,
+            "high_risk_neighbours": 0,
+            "mean_neighbour_risk": 0.0369,
+            "top_reason_shap": 1.146
+          },
+          "result": {
+            "note": "The transaction was flagged due to high-risk local features (local_58 and local_15) combined with low-risk neighbors.",
+            "evidence": [
+              {
+                "fact": "risk_score",
+                "value": 0.2126
+              },
+              {
+                "fact": "n_inputs",
+                "value": 1
+              },
+              {
+                "fact": "n_outputs",
+                "value": 2
+              },
+              {
+                "fact": "mean_neighbour_risk",
+                "value": 0.0369
+              }
+            ],
+            "verdict": "illicit"
+          },
+          "trace": [
+            {
+              "tool": "run_sql",
+              "args": {
+                "query": "SELECT tx_id, time_step, risk_score, flagged, n_inputs, n_outputs FROM transactions WHERE tx_id = 73078614"
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_reason_codes",
+              "args": {
+                "tx_id": 73078614
+              },
+              "ok": true
+            },
+            {
+              "tool": "get_neighbours",
+              "args": {
+                "tx_id": 73078614
+              },
+              "ok": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "score_threshold_0.5": {
+      "verdict_accuracy": {
+        "mean": 0.75,
+        "std": 0.0,
+        "n": 1
+      },
+      "illicit_caught": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "licit_cleared": {
+        "mean": 0.5,
+        "std": 0.0,
+        "n": 1
+      }
+    },
+    "ollama:qwen3.5:2b": {
+      "verdict_accuracy": {
+        "mean": 0.4166666666666667,
+        "std": 0.0,
+        "n": 1
+      },
+      "illicit_caught": {
+        "mean": 0.5,
+        "std": 0.0,
+        "n": 1
+      },
+      "licit_cleared": {
+        "mean": 0.3333333333333333,
+        "std": 0.0,
+        "n": 1
+      },
+      "evidence_correct_rate": {
+        "mean": 0.9880952380952381,
+        "std": 0.0,
+        "n": 1
+      },
+      "notes_with_all_evidence_correct": {
+        "mean": 0.9583333333333334,
+        "std": 0.0,
+        "n": 1
+      },
+      "tool_error_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "tool_calls_per_case": {
+        "mean": 3.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "used_all_three_tools": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "prompt_tokens_per_case": {
+        "mean": 2466.2083333333335,
+        "std": 0.0,
+        "n": 1
+      },
+      "output_tokens_per_case": {
+        "mean": 545.25,
+        "std": 0.0,
+        "n": 1
+      },
+      "p50_s": {
+        "mean": 96.43333855,
+        "std": 0.0,
+        "n": 1
+      },
+      "p95_s": {
+        "mean": 111.35936583999998,
+        "std": 0.0,
+        "n": 1
+      }
+    }
+  },
+  "not_run": {},
+  "n_cases": 24
+}

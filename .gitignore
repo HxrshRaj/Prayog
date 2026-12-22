@@ -10,3 +10,4 @@ mlflow.db
 .env
 hf_cache/
 dpo_*.log
+experiments/*/data/

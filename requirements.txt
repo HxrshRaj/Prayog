@@ -16,3 +16,6 @@ scikit-learn
 pyyaml
 pytest
 httpx
+duckdb
+langgraph
+lightgbm
